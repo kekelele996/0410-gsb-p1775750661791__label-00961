@@ -1510,6 +1510,21 @@ body {
   50% { transform: scale(1.1); }
 }
 
+/* 签到导航按钮 */
+.nav-btn.checkin-nav {
+  position: relative;
+}
+
+.nav-btn.checkin-nav:hover .nav-icon {
+  animation: checkinWiggle 0.5s ease-in-out;
+}
+
+@keyframes checkinWiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-10deg); }
+  75% { transform: rotate(10deg); }
+}
+
 /* 响应式调整 */
 @media (min-width: 768px) {
   .quest-hint-card {

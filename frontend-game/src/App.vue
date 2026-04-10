@@ -210,6 +210,13 @@
           <span v-if="activeQuests.length > 0" class="quest-badge">{{ activeQuests.length }}</span>
         </button>
         <button 
+          class="nav-btn checkin-nav"
+          @click="openCheckin"
+        >
+          <span class="nav-icon">📅</span>
+          <span class="nav-label">签到</span>
+        </button>
+        <button 
           class="nav-btn"
           :class="{ active: currentView === 'status' }"
           @click="currentView = 'status'"
@@ -254,6 +261,14 @@
       @complete="handleCompleteQuest"
     />
 
+    <!-- 签到界面 -->
+    <CheckinScreen
+      v-if="checkin.show"
+      :player-id="player.id"
+      @close="checkin.show = false"
+      @checkin-success="handleCheckinSuccess"
+    />
+
     <!-- 消息提示 -->
     <div v-if="toast.show" class="toast" :class="toast.type">
       {{ toast.message }}
@@ -270,6 +285,7 @@ import StatusScreen from './components/StatusScreen.vue'
 import DialogBox from './components/DialogBox.vue'
 import ShopScreen from './components/ShopScreen.vue'
 import QuestScreen from './components/QuestScreen.vue'
+import CheckinScreen from './components/CheckinScreen.vue'
 
 // 状态
 const loading = ref(false)
@@ -328,6 +344,11 @@ const quest = reactive({
   available: [],
   active: [],
   completed: []
+})
+
+// 签到状态
+const checkin = reactive({
+  show: false
 })
 
 // 消息提示
@@ -797,5 +818,32 @@ function showToast(message, type = 'info') {
   setTimeout(() => {
     toast.show = false
   }, 3000)
+}
+
+// 打开签到界面
+function openCheckin() {
+  checkin.show = true
+}
+
+// 签到成功处理
+function handleCheckinSuccess(result) {
+  showToast(result.message, 'success')
+  
+  // 显示奖励详情
+  if (result.rewards && result.rewards.length > 0) {
+    setTimeout(() => {
+      showToast(`获得: ${result.rewards.join(', ')}`, 'success')
+    }, 1500)
+  }
+  
+  // 检查是否升级
+  if (result.leveled_up) {
+    setTimeout(() => {
+      showToast(`升级到 ${result.new_level} 级！`, 'success')
+    }, 3000)
+  }
+  
+  // 刷新玩家状态
+  loadMapState()
 }
 </script>
