@@ -151,6 +151,11 @@ class Application
         $this->router->post('/api/game/player/{playerId}/quests/accept', ['GameController', 'acceptQuest']);
         // 任务 - 完成任务
         $this->router->post('/api/game/player/{playerId}/quests/complete', ['GameController', 'completeQuest']);
+
+        // 签到功能
+        $this->router->get('/api/game/player/{playerId}/check-in/status', ['CheckInController', 'status']);
+        $this->router->post('/api/game/player/{playerId}/check-in', ['CheckInController', 'doCheckIn']);
+        $this->router->get('/api/game/player/{playerId}/check-in/calendar', ['CheckInController', 'calendar']);
     }
 
     public function run(): void

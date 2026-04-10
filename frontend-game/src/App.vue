@@ -102,6 +102,15 @@
             <div class="stat-label">{{ attrs.mp }}/{{ attrs.max_mp }}</div>
           </div>
         </div>
+        <button 
+          class="checkin-entry-btn"
+          @click="openCheckIn"
+          :class="{ 'has-reward': !checkInStatus.checkedInToday }"
+          title="每日签到"
+        >
+          📅
+          <span v-if="!checkInStatus.checkedInToday" class="checkin-dot"></span>
+        </button>
         <button class="logout-btn" @click="handleLogout" title="退出登录">🚪</button>
       </div>
 
@@ -181,6 +190,13 @@
           v-else-if="currentView === 'status'"
           :player="player"
         />
+
+        <!-- 签到界面 -->
+        <CheckInScreen
+          v-else-if="currentView === 'checkin'"
+          :player-id="player.id"
+          @checked-in="handleCheckInSuccess"
+        />
       </div>
 
       <!-- 底部导航 -->
@@ -216,6 +232,15 @@
         >
           <span class="nav-icon">👤</span>
           <span class="nav-label">状态</span>
+        </button>
+        <button 
+          class="nav-btn"
+          :class="{ active: currentView === 'checkin' }"
+          @click="openCheckIn"
+        >
+          <span class="nav-icon">📅</span>
+          <span class="nav-label">签到</span>
+          <span v-if="!checkInStatus.checkedInToday" class="nav-badge"></span>
         </button>
       </div>
     </template>
@@ -270,6 +295,7 @@ import StatusScreen from './components/StatusScreen.vue'
 import DialogBox from './components/DialogBox.vue'
 import ShopScreen from './components/ShopScreen.vue'
 import QuestScreen from './components/QuestScreen.vue'
+import CheckInScreen from './components/CheckInScreen.vue'
 
 // 状态
 const loading = ref(false)
@@ -279,6 +305,12 @@ const mapState = ref(null)
 const skills = ref([])
 const inventory = reactive({ items: [], gold: 0 })
 const currentView = ref('map')
+
+// 签到状态
+const checkInStatus = reactive({
+  checkedInToday: false,
+  consecutiveDays: 0
+})
 
 // 战斗状态
 const battleState = reactive({
@@ -374,6 +406,7 @@ onMounted(async () => {
       await loadMapState()
       await loadSkills()
       await loadQuests()
+      await loadCheckInStatus()
     } catch (e) {
       // 登录失败，清除保存的数据
       localStorage.removeItem('game_auth')
@@ -787,6 +820,42 @@ function getActionIcon(type) {
     item: '📦'
   }
   return icons[type] || '❓'
+}
+
+// 加载签到状态
+async function loadCheckInStatus() {
+  try {
+    const result = await gameApi.getCheckInStatus(player.value.id)
+    checkInStatus.checkedInToday = result.checkedInToday
+    checkInStatus.consecutiveDays = result.consecutiveDays
+  } catch (e) {
+    console.error('加载签到状态失败', e)
+  }
+}
+
+// 打开签到界面
+function openCheckIn() {
+  currentView.value = 'checkin'
+}
+
+// 签到成功处理
+function handleCheckInSuccess(result) {
+  checkInStatus.checkedInToday = true
+  checkInStatus.consecutiveDays = result.consecutiveDays
+  // 更新玩家属性
+  if (result.player) {
+    player.value = result.player
+  }
+  // 显示奖励
+  let rewardMsg = '签到成功！'
+  if (result.rewards) {
+    const rewards = []
+    if (result.rewards.gold) rewards.push(`${result.rewards.gold}金币`)
+    if (result.rewards.exp) rewards.push(`${result.rewards.exp}经验`)
+    if (result.rewards.items?.length) rewards.push(...result.rewards.items.map(i => i.name))
+    rewardMsg += ` 获得: ${rewards.join('、')}`
+  }
+  showToast(rewardMsg, 'success')
 }
 
 // 显示提示

@@ -360,4 +360,73 @@ CREATE TABLE `operation_log` (
     KEY `idx_created_at` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='操作日志';
 
+-- 玩家签到表
+DROP TABLE IF EXISTS `player_check_in`;
+CREATE TABLE `player_check_in` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `player_id` INT UNSIGNED NOT NULL COMMENT '玩家ID',
+    `check_in_date` DATE NOT NULL COMMENT '签到日期',
+    `consecutive_days` INT DEFAULT 1 COMMENT '连续签到天数',
+    `rewards_json` JSON COMMENT '签到奖励(JSON)',
+    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_player_date` (`player_id`, `check_in_date`),
+    KEY `idx_player_id` (`player_id`),
+    KEY `idx_check_in_date` (`check_in_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='玩家签到记录';
+
+-- 签到奖励配置表
+DROP TABLE IF EXISTS `check_in_reward`;
+CREATE TABLE `check_in_reward` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `day_type` VARCHAR(20) NOT NULL DEFAULT 'daily' COMMENT '奖励类型:daily按日期,consecutive按连续天数',
+    `day_number` INT NOT NULL COMMENT '第N天',
+    `rewards_json` JSON NOT NULL COMMENT '奖励内容(JSON)',
+    `description` VARCHAR(255) DEFAULT '' COMMENT '奖励描述',
+    `status` TINYINT DEFAULT 1 COMMENT '状态',
+    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_type_day` (`day_type`, `day_number`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='签到奖励配置';
+
+-- 插入默认签到奖励配置
+INSERT INTO `check_in_reward` (`day_type`, `day_number`, `rewards_json`, `description`) VALUES
+('daily', 1, '{"gold": 100, "exp": 50}', '第1天签到奖励'),
+('daily', 2, '{"gold": 150, "exp": 75}', '第2天签到奖励'),
+('daily', 3, '{"gold": 200, "exp": 100}', '第3天签到奖励'),
+('daily', 4, '{"gold": 250, "exp": 125}', '第4天签到奖励'),
+('daily', 5, '{"gold": 300, "exp": 150}', '第5天签到奖励'),
+('daily', 6, '{"gold": 350, "exp": 175}', '第6天签到奖励'),
+('daily', 7, '{"gold": 400, "exp": 200, "items": [{"code": "small_hp_potion", "count": 3}]}', '第7天签到奖励'),
+('daily', 8, '{"gold": 450, "exp": 225}', '第8天签到奖励'),
+('daily', 9, '{"gold": 500, "exp": 250}', '第9天签到奖励'),
+('daily', 10, '{"gold": 550, "exp": 275}', '第10天签到奖励'),
+('daily', 11, '{"gold": 600, "exp": 300}', '第11天签到奖励'),
+('daily', 12, '{"gold": 650, "exp": 325}', '第12天签到奖励'),
+('daily', 13, '{"gold": 700, "exp": 350}', '第13天签到奖励'),
+('daily', 14, '{"gold": 750, "exp": 375, "items": [{"code": "medium_hp_potion", "count": 3}]}', '第14天签到奖励'),
+('daily', 15, '{"gold": 800, "exp": 400}', '第15天签到奖励'),
+('daily', 16, '{"gold": 850, "exp": 425}', '第16天签到奖励'),
+('daily', 17, '{"gold": 900, "exp": 450}', '第17天签到奖励'),
+('daily', 18, '{"gold": 950, "exp": 475}', '第18天签到奖励'),
+('daily', 19, '{"gold": 1000, "exp": 500}', '第19天签到奖励'),
+('daily', 20, '{"gold": 1050, "exp": 525}', '第20天签到奖励'),
+('daily', 21, '{"gold": 1100, "exp": 550}', '第21天签到奖励'),
+('daily', 22, '{"gold": 1150, "exp": 575}', '第22天签到奖励'),
+('daily', 23, '{"gold": 1200, "exp": 600}', '第23天签到奖励'),
+('daily', 24, '{"gold": 1250, "exp": 625}', '第24天签到奖励'),
+('daily', 25, '{"gold": 1300, "exp": 650}', '第25天签到奖励'),
+('daily', 26, '{"gold": 1350, "exp": 675}', '第26天签到奖励'),
+('daily', 27, '{"gold": 1400, "exp": 700}', '第27天签到奖励'),
+('daily', 28, '{"gold": 1450, "exp": 725}', '第28天签到奖励'),
+('daily', 29, '{"gold": 1500, "exp": 750}', '第29天签到奖励'),
+('daily', 30, '{"gold": 1550, "exp": 775}', '第30天签到奖励'),
+('daily', 31, '{"gold": 1600, "exp": 800, "items": [{"code": "large_hp_potion", "count": 5}]}', '第31天签到奖励'),
+('consecutive', 7, '{"gold": 500}', '连续签到7天额外奖励'),
+('consecutive', 14, '{"gold": 1000}', '连续签到14天额外奖励'),
+('consecutive', 21, '{"gold": 1500}', '连续签到21天额外奖励'),
+('consecutive', 28, '{"gold": 2000}', '连续签到28天额外奖励');
+
 SET FOREIGN_KEY_CHECKS = 1;
