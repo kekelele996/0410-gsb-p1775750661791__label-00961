@@ -1,0 +1,48 @@
+FROM --platform=$BUILDPLATFORM php:8.0-apache
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    libpng-dev \
+    libjpeg-dev \
+    libfreetype6-dev \
+    zip \
+    unzip \
+    git \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install PHP extensions
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j$(nproc) gd pdo pdo_mysql mysqli
+
+# Enable Apache modules
+RUN a2enmod rewrite headers
+
+# Set working directory
+WORKDIR /var/www/html
+
+# Configure Apache - 开发模式开启错误显示
+RUN echo '<Directory /var/www/html/public>\n\
+    Options Indexes FollowSymLinks\n\
+    AllowOverride All\n\
+    Require all granted\n\
+</Directory>' > /etc/apache2/conf-available/app.conf \
+    && a2enconf app
+
+# Update Apache document root
+ENV APACHE_DOCUMENT_ROOT /var/www/html/public
+RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf
+RUN sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
+
+# 开发模式PHP配置
+RUN echo "display_errors = On\n\
+error_reporting = E_ALL\n\
+log_errors = On\n\
+error_log = /var/www/html/logs/php-error.log" > /usr/local/etc/php/conf.d/dev.ini
+
+# 创建日志目录
+RUN mkdir -p /var/www/html/logs && chmod 777 /var/www/html/logs
+
+EXPOSE 80
+
+CMD ["apache2-foreground"]
