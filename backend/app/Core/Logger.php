@@ -8,7 +8,7 @@ namespace App\Core;
  */
 class Logger
 {
-    private static string $logDir = '/var/www/html/logs';
+    private static string $logDir = __DIR__ . '/../../storage/logs';
     private static array $levels = ['DEBUG' => 0, 'INFO' => 1, 'WARNING' => 2, 'ERROR' => 3, 'CRITICAL' => 4];
     private static string $minLevel = 'DEBUG';
     private static ?string $requestId = null;
@@ -415,7 +415,7 @@ class Logger
     /**
      * 获取日志统计
      */
-    public static function getStats(string $date = null): array
+    public static function getStats(?string $date = null): array
     {
         $date = $date ?: date('Y-m-d');
         $logFile = self::$logDir . '/app-' . $date . '.log';
