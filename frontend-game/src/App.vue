@@ -141,6 +141,8 @@
             <div class="quest-hint-arrow">›</div>
           </div>
 
+          <CheckInPanel v-if="player" :player-id="player.id" />
+
           <div class="location-card">
             <div class="location-header">
               <span class="location-icon">📍</span>
@@ -270,6 +272,7 @@ import StatusScreen from './components/StatusScreen.vue'
 import DialogBox from './components/DialogBox.vue'
 import ShopScreen from './components/ShopScreen.vue'
 import QuestScreen from './components/QuestScreen.vue'
+import CheckInPanel from './components/CheckInPanel.vue'
 
 // 状态
 const loading = ref(false)
