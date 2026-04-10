@@ -149,5 +149,22 @@ export const gameApi = {
       method: 'POST',
       body: JSON.stringify({ quest_id: questId })
     })
+  },
+
+  // 获取签到状态
+  getCheckInStatus(playerId) {
+    return request(`/player/${playerId}/check-in/status`)
+  },
+
+  // 获取签到月历
+  getCheckInCalendar(playerId) {
+    return request(`/player/${playerId}/check-in/calendar`)
+  },
+
+  // 执行签到
+  doCheckIn(playerId) {
+    return request(`/player/${playerId}/check-in/do`, {
+      method: 'POST'
+    })
   }
 }

@@ -360,4 +360,46 @@ CREATE TABLE `operation_log` (
     KEY `idx_created_at` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='操作日志';
 
+-- 签到配置表
+DROP TABLE IF EXISTS `check_in_config`;
+CREATE TABLE `check_in_config` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `day` INT NOT NULL COMMENT '第几天(1-31)',
+    `reward_type` VARCHAR(20) NOT NULL DEFAULT 'gold' COMMENT '奖励类型:gold金币,item物品,exp经验',
+    `reward_id` INT UNSIGNED DEFAULT NULL COMMENT '奖励物品ID(物品类型时必填)',
+    `reward_amount` INT NOT NULL DEFAULT 0 COMMENT '奖励数量(金币/经验数量或物品数量)',
+    `description` VARCHAR(255) DEFAULT '' COMMENT '奖励描述',
+    `status` TINYINT DEFAULT 1 COMMENT '状态',
+    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_day` (`day`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='签到配置';
+
+-- 插入默认签到配置(7天为一个周期)
+INSERT INTO `check_in_config` (`day`, `reward_type`, `reward_amount`, `description`) VALUES
+(1, 'gold', 100, '第1天：100金币'),
+(2, 'gold', 150, '第2天：150金币'),
+(3, 'exp', 50, '第3天：50经验'),
+(4, 'gold', 200, '第4天：200金币'),
+(5, 'gold', 250, '第5天：250金币'),
+(6, 'exp', 100, '第6天：100经验'),
+(7, 'gold', 500, '第7天：500金币(周奖励)');
+
+-- 玩家签到记录表
+DROP TABLE IF EXISTS `player_check_in`;
+CREATE TABLE `player_check_in` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `player_id` INT UNSIGNED NOT NULL COMMENT '玩家ID',
+    `check_in_date` DATE NOT NULL COMMENT '签到日期',
+    `continuous_days` INT DEFAULT 1 COMMENT '连续签到天数',
+    `reward_json` JSON COMMENT '奖励信息(JSON)',
+    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_player_date` (`player_id`, `check_in_date`),
+    KEY `idx_player_id` (`player_id`),
+    KEY `idx_check_in_date` (`check_in_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='玩家签到记录';
+
 SET FOREIGN_KEY_CHECKS = 1;
